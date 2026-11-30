@@ -1,0 +1,44 @@
+schema: spec-driven
+
+context: |
+  XBank is a mini banking system built as Java microservices.
+  Global rules: ~/Desktop/sdd-global-rules-java (always apply). This file holds XBank-specific decisions.
+
+  Repos and layout
+  - All repos live side by side in ~/Desktop/XBank/. Each repo has its own public GitHub repository.
+  - xbank-specs is the single source of specs: all specs, changes and config for every repo live here and nowhere else.
+    Code repos hold code only.
+  - Services: xbank-ms-<name>. Infrastructure: xbank-infrastructure. Gateway (later): xbank-api-gateway.
+  - Start with xbank-ms-auth only. Add tools, infra and services only when a change needs them, never in advance.
+
+  Stack
+  - Java 25, Spring Boot 4.x, Gradle Groovy DSL (./gradlew), MapStruct, Lombok.
+  - Base package: com.xbank.<service>.
+  - Package layout: by layer (controller, service, repository, dto, entity, mapper, exception, config).
+    Versioned packages use a v1 subfolder (e.g. service/v1, dto/v1); which packages get versioned is decided per case while writing code.
+    Interfaces live in v1/base/, implementations in v1/ (e.g. service/v1/base/AuthService, service/v1/AuthServiceImpl).
+    dto/v1 is split into request/ and response/.
+  - Tests: JUnit 5, AssertJ, Mockito, Testcontainers (PostgreSQL, Keycloak).
+
+  Environments
+  - local: run from the IDE; uses the dev database and dev realm.
+  - dev: runs in Docker; uses the dev database and dev realm.
+  - prod: runs in Docker; uses the prod database and prod realm.
+
+  Data
+  - PostgreSQL, one database per service, all on one Postgres server. Dev databases end with Dev (e.g. xbank_auth / xbank_authDev).
+  - Migrations: Liquibase.
+  - Money: AZN only.
+
+  Identity
+  - Keycloak handles register and login. Environments are separated by realm: xbank (prod), xbankDev (dev).
+  - xbank-ms-auth only wraps Keycloak. Other user data lives in xbank-ms-customer, linked by keycloak_id.
+  - After a successful register, xbank-ms-auth publishes a JSON event to Kafka; xbank-ms-customer consumes it and stores the customer with keycloak_id.
+
+  Communication
+  - Async: Kafka, JSON messages (added when first needed).
+  - Sync: RestClient with @HttpExchange interfaces.
+  - API gateway: Nginx, designed and built after auth is done.
+
+  Infrastructure (xbank-infrastructure)
+  - Start with PostgreSQL and Keycloak only. Add Kafka and others when a change needs them.
