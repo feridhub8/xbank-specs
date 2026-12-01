@@ -8,12 +8,12 @@ context: |
   - All repos live side by side in ~/Desktop/XBank/. Each repo has its own public GitHub repository.
   - xbank-specs is the single source of specs: all specs, changes and config for every repo live here and nowhere else.
     Code repos hold code only.
-  - Services: xbank-ms-<name>. Infrastructure: xbank-infrastructure. Gateway (later): xbank-api-gateway.
+  - Services: xbank-ms-<name>; compose files: docker-compose.yml (prod, service ms-<name>) and docker-compose.dev.yml (dev, service ms-<name>-dev). Infrastructure: xbank-infrastructure. Gateway (later): xbank-api-gateway.
   - Start with xbank-ms-auth only. Add tools, infra and services only when a change needs them, never in advance.
 
   Stack
   - Java 25, Spring Boot 4.x, Gradle Groovy DSL (./gradlew), MapStruct, Lombok.
-  - Base package: com.xbank.<service>.
+  - Base package: com.xbank.ms.<service> for microservices (e.g. com.xbank.ms.auth).
   - Package layout: by layer (controller, service, repository, dto, entity, mapper, exception, config).
     Versioned packages use a v1 subfolder (e.g. service/v1, dto/v1); which packages get versioned is decided per case while writing code.
     Interfaces live in v1/base/, implementations in v1/ (e.g. service/v1/base/AuthService, service/v1/AuthServiceImpl).
@@ -24,6 +24,12 @@ context: |
   - local: run from the IDE; uses the dev database and dev realm.
   - dev: runs in Docker; uses the dev database and dev realm.
   - prod: runs in Docker; uses the prod database and prod realm.
+
+  Ports
+  - Applications: 9 + environment digit + two-digit application number. local 90NN, dev 91NN, prod 92NN.
+    Gateway is 00 (9000/9100/9200), xbank-ms-auth is 01 (9001/9101/9201), next services 02, 03...
+  - Each application listens on its local port inside its container too; compose maps only the host port (e.g. 9101:9001).
+  - Infrastructure keeps its own ports outside this block (PostgreSQL 5432, Keycloak 8080).
 
   Data
   - PostgreSQL, one database per service, all on one Postgres server. Dev databases end with Dev (e.g. xbank_auth / xbank_authDev).
