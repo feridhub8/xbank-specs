@@ -46,7 +46,7 @@ context: |
   - dev: runs in Docker, uses the dev resources.
   - prod: runs in Docker, uses the prod resources.
   - Dev and prod share the same PostgreSQL, Kafka, Keycloak, and Vault servers.
-  - Kafka runs as a single node, and every container has a memory limit.
+  - Kafka runs as a single node.
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
