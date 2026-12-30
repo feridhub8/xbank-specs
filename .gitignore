@@ -1,0 +1,31 @@
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE and editor files
+.idea/
+*.iml
+.vscode/
+*.swp
+*~
+
+# Build output
+build/
+.gradle/
+node_modules/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+
+# Logs
+*.log
+logs/
+
+# Tool output
+graphify-out/
