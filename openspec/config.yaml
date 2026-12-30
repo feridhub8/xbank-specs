@@ -1,14 +1,52 @@
 schema: spec-driven
 skillsScope: project
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  XBank is a portfolio banking project.
+
+  Scope of the first version:
+  - A customer registers, opens accounts, and transfers money between accounts.
+  - AZN is the only currency.
+  - No frontend; the API is shown through Swagger UI.
+
+  Repos:
+  - xbank-ms-customer: registration and customer profiles.
+  - xbank-ms-account: accounts, balances, and the execution of transfers.
+  - xbank-ms-transfer: transfer requests and their status.
+  - xbank-api-gateway: nginx configuration only, no Java code.
+  - xbank-infrastructure: PostgreSQL, Kafka, Keycloak, Vault.
+
+  Stack:
+  - Java 25, Spring Boot 4.2.1, Gradle 9.9.4 with the Groovy DSL.
+  - Lombok and MapStruct.
+  - Packages by layer: config, controller, service, repository, entity, dto, mapper, messaging, exception.
+
+  Data:
+  - One PostgreSQL server; each service has its own database and its own database user.
+  - Liquibase manages every schema change.
+
+  Communication:
+  - Clients reach services over REST through the gateway.
+  - Services talk to each other only through Kafka, with JSON messages.
+  - Messages are published through an outbox table that the service itself polls.
+  - Handling the same request or message twice must not repeat its effect.
+
+  Transfer flow:
+  - transfer stores the transfer as PENDING and sends a command to account.
+  - account checks ownership and balance, then debits and credits in one database transaction, and publishes the result.
+  - transfer marks the transfer COMPLETED or FAILED.
+
+  Security:
+  - Keycloak handles login and issues JWTs. Every service validates the JWT itself; the gateway does not.
+  - Registration goes through the customer API, which creates the Keycloak user and the customer profile. If one fails, the other is undone.
+  - Secrets live in HashiCorp Vault. A service's .env holds only its Vault access and environment-specific addresses.
+
+  Environments (Spring profiles):
+  - local: started from the IDE, uses the dev resources through localhost addresses.
+  - dev: runs in Docker, uses the dev resources.
+  - prod: runs in Docker, uses the prod resources.
+  - Dev and prod share the same PostgreSQL, Kafka, Keycloak, and Vault servers.
+  - Kafka runs as a single node, and every container has a memory limit.
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
